@@ -40,3 +40,7 @@ The app is signed ad hoc by default, so macOS may ask for the permission again a
 ## How it works
 
 A timer samples the modifier keys and the [Quartz event counters](https://developer.apple.com/documentation/coregraphics/cgeventsource/counterforeventtype%28_%3Aeventtype%3A%29). After the hold, [ScreenCaptureKit](https://developer.apple.com/documentation/screencapturekit/scscreenshotmanager) captures the area, Vision recognizes the text and NaturalLanguage splits it into words. [NSView.showDefinition](https://developer.apple.com/documentation/appkit/nsview/showdefinition%28for%3Aat%3A%29) then shows the dictionary panel from a transparent window.
+
+## License
+
+[MIT](LICENSE)
