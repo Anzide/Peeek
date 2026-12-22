@@ -56,8 +56,22 @@ final class Popup: NSObject {
     private var observers = [Any]()
     private weak var dictionary: NSPopover?
     private var follower: Timer?
+    // Replaced in tests.
+    var frontApp: () -> pid_t? = { NSWorkspace.shared.frontmostApplication?.processIdentifier }
     private var cleanup: DispatchWorkItem?
     private var monitor: Any?
+
+    // Borderless full-screen games use window levels above ordinary panels, some even above the menu bar.
+    // The dictionary panel takes its level from the anchor.
+    private func raise() {
+        let owner = frontApp()
+        let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]]
+        let top = (windows ?? []).filter { $0[kCGWindowOwnerPID as String] as? pid_t == owner }
+            .compactMap { $0[kCGWindowLayer as String] as? Int }.max() ?? 0
+        let highest = Int(CGWindowLevelForKey(.maximumWindow))
+        anchor.level = .init(min(highest - 1, max(NSWindow.Level.floating.rawValue, top + 1)))
+        player.level = .init(min(highest, max(NSWindow.Level.popUpMenu.rawValue, anchor.level.rawValue + 1)))
+    }
 
     func close() {
         cleanup?.cancel()
@@ -94,6 +108,7 @@ final class Popup: NSObject {
         let view = NSView(frame: NSRect(origin: .zero, size: frame.size))
         anchor.contentView = view
         anchor.setFrame(frame, display: true)
+        raise()
         anchor.orderFrontRegardless()
         // A panel from an earlier lookup can still be closing, so only this one counts.
         observe(NSPopover.willShowNotification) { popup, popover in popup.dictionary = popover }
@@ -186,6 +201,7 @@ final class Popup: NSObject {
         let y = max(screen.minY, min(point.y + 22, screen.maxY - size.height))
         anchor.contentView = effect
         anchor.setFrame(NSRect(origin: NSPoint(x: x, y: y), size: size), display: true)
+        raise()
         anchor.orderFrontRegardless()
         let hide = DispatchWorkItem { [weak self] in self?.close() }
         cleanup = hide

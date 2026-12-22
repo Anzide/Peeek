@@ -85,6 +85,7 @@ struct Activity {
 final class HoldMonitor {
     private var hold = Hold()
     private var timer: Timer?
+    private var activity: NSObjectProtocol?
     private let source = CGEventSourceStateID.combinedSessionState
     private var lastAction: UInt32 = 0
     private let readFlags: () -> CGEventFlags
@@ -96,6 +97,8 @@ final class HoldMonitor {
     func stop() {
         timer?.invalidate()
         timer = nil
+        if let activity { ProcessInfo.processInfo.endActivity(activity) }
+        activity = nil
         hold = Hold()
     }
 
@@ -125,6 +128,8 @@ final class HoldMonitor {
                            pressed: side == .either ? [] : modifier.pressedSides(self.source)) { fire() }
         }
         self.timer = timer
+        // App Nap would slow the timer while a full-screen game covers everything.
+        activity = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: "Watching the trigger key")
         timer.tolerance = 0.008
         RunLoop.main.add(timer, forMode: .common)
     }
