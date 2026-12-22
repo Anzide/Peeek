@@ -1,6 +1,5 @@
 "Disabled" = "已停用";
-"Enable" = "啟用";
-"Disable" = "停用";
+"Enabled" = "已啟用";
 "Settings…" = "設定⋯";
 "Quit WordLens" = "結束 WordLens";
 "WordLens Settings" = "WordLens 設定";

@@ -1,6 +1,5 @@
 "Disabled" = "Desativado";
-"Enable" = "Ativar";
-"Disable" = "Desativar";
+"Enabled" = "Ativado";
 "Settings…" = "Ajustes…";
 "Quit WordLens" = "Encerrar WordLens";
 "WordLens Settings" = "Ajustes do WordLens";

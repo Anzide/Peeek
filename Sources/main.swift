@@ -15,8 +15,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         model.showSettings = { [weak self] in self?.preferences() }
         model.updateMenu = { [weak self] in
             guard let self else { return }
-            item.button?.image = NSImage(systemSymbolName: model.enabled ? "text.magnifyingglass" : "pause.circle",
-                                         accessibilityDescription: "WordLens")
+            item.button?.image = NSImage(systemSymbolName: "text.magnifyingglass", accessibilityDescription: "WordLens")
+            item.button?.appearsDisabled = !model.enabled
             item.button?.toolTip = "WordLens · " + model.status
         }
         model.configure()
@@ -42,13 +42,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
-        let title = NSMenuItem(title: model.status, action: nil, keyEquivalent: "")
+        let title = NSMenuItem(title: model.trigger, action: nil, keyEquivalent: "")
         menu.addItem(title)
         menu.addItem(.separator())
         func add(_ name: String, _ action: Selector, _ key: String = "") {
             menu.addItem(withTitle: name, action: action, keyEquivalent: key).target = self
         }
-        add(model.enabled ? String(localized: "Disable") : String(localized: "Enable"), #selector(toggle))
+        add(model.status, #selector(toggle))
+        menu.items.last?.state = model.enabled ? .on : .off
         menu.addItem(.separator())
         add(String(localized: "Settings…"), #selector(preferences), ",")
         add(String(localized: "Quit WordLens"), #selector(quit), "q")

@@ -1,6 +1,5 @@
 "Disabled" = "사용 안 함";
-"Enable" = "활성화";
-"Disable" = "비활성화";
+"Enabled" = "사용 중";
 "Settings…" = "설정…";
 "Quit WordLens" = "WordLens 종료";
 "WordLens Settings" = "WordLens 설정";

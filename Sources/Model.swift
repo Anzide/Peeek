@@ -26,7 +26,7 @@ final class Model: ObservableObject {
     @Published var screenAllowed = CGPreflightScreenCaptureAccess()
     @Published var launch = SMAppService.mainApp.status == .enabled
     @Published var message = ""
-    var status: String { enabled ? trigger : String(localized: "Disabled") }
+    var status: String { enabled ? String(localized: "Enabled") : String(localized: "Disabled") }
     var milliseconds: Int { Int((delay*1000).rounded()) }
     var trigger: String {
         if combo { return shortcut?.label ?? String(localized: "No shortcut set") }

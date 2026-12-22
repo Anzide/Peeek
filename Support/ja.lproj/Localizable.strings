@@ -1,6 +1,5 @@
 "Disabled" = "無効";
-"Enable" = "有効にする";
-"Disable" = "無効にする";
+"Enabled" = "有効";
 "Settings…" = "設定…";
 "Quit WordLens" = "WordLensを終了";
 "WordLens Settings" = "WordLens設定";

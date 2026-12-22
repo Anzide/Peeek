@@ -1,6 +1,5 @@
 "Disabled" = "Выключено";
-"Enable" = "Включить";
-"Disable" = "Выключить";
+"Enabled" = "Включено";
 "Settings…" = "Настройки…";
 "Quit WordLens" = "Завершить WordLens";
 "WordLens Settings" = "Настройки WordLens";

@@ -9,7 +9,7 @@ struct SettingsView: View {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 62, height: 62)
                 Text("WordLens").font(.system(size: 23, weight: .bold, design: .rounded))
                 Spacer()
-                if !model.enabled { Button(String(localized: "Enable")) { model.enabled = true } }
+                Toggle(model.status, isOn: $model.enabled).toggleStyle(.switch)
             }.padding(.horizontal, 25).padding(.top, 14)
             Form {
                 Section {

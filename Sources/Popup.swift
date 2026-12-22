@@ -73,23 +73,24 @@ final class Popup: NSObject {
         anchor.orderOut(nil)
     }
 
-    // The OCR box height varies with the line, so its width also limits the font size.
+    // The OCR box height varies with the letters in the word, so the width decides the font size.
     static func title(_ word: String, fitting size: CGSize) -> NSAttributedString {
         func text(_ points: CGFloat) -> NSAttributedString {
             NSAttributedString(string: word, attributes: [.font: NSFont.systemFont(ofSize: points)])
         }
-        let points = min(28, max(12, size.height * 0.9))
-        let width = text(points).size().width
-        return width > size.width ? text(max(9, points * size.width / width)) : text(points)
+        let fitted = 100 * size.width / max(1, text(100).size().width)
+        return text(max(9, min(fitted, size.height * 1.4)))
     }
 
     func define(_ word: String, at rect: NSRect, play: (() -> Void)? = nil) {
         close()
         let title = Popup.title(word, fitting: rect.size)
         let font = title.attribute(.font, at: 0, effectiveRange: nil) as! NSFont
-        // AppKit clips the highlighted word to this view, so it must be wider than the text.
+        // AppKit clips the highlighted word to this view, so it must be larger than the text.
         var frame = rect
         frame.size.width = max(rect.width, ceil(title.size().width) + 4)
+        frame.size.height = max(rect.height, ceil(title.size().height))
+        frame.origin.y -= (frame.height - rect.height) / 2
         let view = NSView(frame: NSRect(origin: .zero, size: frame.size))
         anchor.contentView = view
         anchor.setFrame(frame, display: true)
