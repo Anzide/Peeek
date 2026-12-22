@@ -98,6 +98,7 @@ final class Popup: NSObject {
 
     func define(_ word: String, at rect: NSRect, play: (() -> Void)? = nil) {
         close()
+        self.play = play
         let title = Popup.title(word, fitting: rect.size)
         let font = title.attribute(.font, at: 0, effectiveRange: nil) as! NSFont
         // AppKit clips the highlighted word to this view, so it must be larger than the text.
@@ -112,17 +113,22 @@ final class Popup: NSObject {
         anchor.orderFrontRegardless()
         // A panel from an earlier lookup can still be closing, so only this one counts.
         observe(NSPopover.willShowNotification) { popup, popover in popup.dictionary = popover }
-        // Covers a click on the play button, Esc and any other dismissal by the system.
+        observe(NSPopover.didShowNotification) { popup, popover in
+            if popup.dictionary === popover { popup.showPlayer() }
+        }
+        // Covers any dismissal by the system.
         observe(NSPopover.willCloseNotification) { popup, popover in
             if popup.dictionary === popover { popup.followDictionary() }
         }
         view.showDefinition(for: title, at: CGPoint(x: 0, y: -font.descender))
-        // The dictionary panel handles its own dismissal. Our source window is click-through.
+        // Clicks inside the panel arrive here too, because another process draws its content.
         monitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
-            self?.anchor.orderOut(nil)
-            self?.followDictionary()
+            guard let self else { return }
+            if let panel = dictionary?.contentViewController?.view.window, panel.isVisible,
+               panel.frame.contains(NSEvent.mouseLocation) { return }
+            anchor.orderOut(nil)
+            followDictionary()
         }
-        if let play { showPlayer(beside: frame, play) }
     }
 
     private func observe(_ name: Notification.Name, _ action: @escaping (Popup, NSPopover) -> Void) {
@@ -132,31 +138,37 @@ final class Popup: NSObject {
     }
 
     // The system animates its panel differently for each kind of dismissal. The play button copies
-    // the opacity and scale shown on screen, frame by frame, until the panel is gone.
+    // the opacity, scale and position shown on screen, frame by frame, until the panel is gone.
     private func followDictionary() {
         guard follower == nil else { return }
         guard play != nil, let window = dictionary?.contentViewController?.view.window, window.windowNumber > 0,
               let first = Popup.onScreen(window.windowNumber) else { close(); return }
         let number = window.windowNumber
+        // Distances from the panel's top left corner, which shrink with the panel.
+        let origin = player.frame.origin
+        let offset = CGPoint(x: player.frame.midX - window.frame.minX, y: player.frame.midY - window.frame.maxY)
         let deadline = ProcessInfo.processInfo.systemUptime + 0.6
         let timer = Timer(timeInterval: 1.0 / 120, repeats: true) { [weak self] _ in
             guard let self else { return }
             guard ProcessInfo.processInfo.systemUptime < deadline,
                   let state = Popup.onScreen(number), state.alpha > 0.01 else { close(); return }
-            setPlayer(alpha: state.alpha, scale: min(1, state.width / max(1, first.width)))
+            let scale = min(1, state.bounds.width / max(1, first.bounds.width))
+            setPlayer(alpha: state.alpha, scale: scale)
+            player.setFrameOrigin(NSPoint(x: origin.x + state.bounds.minX - first.bounds.minX + offset.x * (scale - 1),
+                                          y: origin.y + first.bounds.minY - state.bounds.minY + offset.y * (scale - 1)))
         }
         follower = timer
         RunLoop.main.add(timer, forMode: .common)
     }
 
     // NSWindow does not report values that are being animated by the window server.
-    private static func onScreen(_ number: Int) -> (alpha: CGFloat, width: CGFloat)? {
+    private static func onScreen(_ number: Int) -> (alpha: CGFloat, bounds: CGRect)? {
         guard let info = (CGWindowListCopyWindowInfo(.optionIncludingWindow, CGWindowID(number)) as? [[String: Any]])?.first,
               info[kCGWindowIsOnscreen as String] as? Bool == true,
               let alpha = info[kCGWindowAlpha as String] as? CGFloat,
-              let bounds = info[kCGWindowBounds as String] as? [String: CGFloat],
-              let width = bounds["Width"] else { return nil }
-        return (alpha, width)
+              let value = info[kCGWindowBounds as String] as? NSDictionary,
+              let bounds = CGRect(dictionaryRepresentation: value) else { return nil }
+        return (alpha, bounds)
     }
 
     private func setPlayer(alpha: CGFloat, scale: CGFloat) {
@@ -172,15 +184,25 @@ final class Popup: NSObject {
 
     @objc private func playClicked() { play?() }
 
-    private func showPlayer(beside mark: NSRect, _ action: @escaping () -> Void) {
-        play = action
-        setPlayer(alpha: 1, scale: 1)
-        let size = player.frame.size
-        let screen = NSScreen.screens.first { $0.frame.intersects(mark) }?.visibleFrame ?? mark
-        let right = mark.maxX + 8
-        let x = right + size.width <= screen.maxX ? right : mark.minX - 8 - size.width
-        player.setFrameOrigin(NSPoint(x: x, y: mark.midY - size.height / 2))
+    // The system closes its panel on a click outside the panel's bounds, so the button sits over
+    // the top right corner, between the first heading and the scroll bar.
+    private func showPlayer() {
+        guard play != nil, follower == nil, let window = dictionary?.contentViewController?.view.window else { return }
+        setPlayer(alpha: 0, scale: 1)
+        movePlayer()
         player.orderFrontRegardless()
+        NSAnimationContext.runAnimationGroup {
+            $0.duration = 0.12
+            player.animator().alphaValue = 1
+        }
+        observers.append(NotificationCenter.default.addObserver(forName: NSWindow.didResizeNotification, object: window,
+                                                                 queue: nil) { [weak self] _ in self?.movePlayer() })
+    }
+
+    private func movePlayer() {
+        guard follower == nil, let view = dictionary?.contentViewController?.view, let window = view.window else { return }
+        let panel = window.convertToScreen(view.convert(view.bounds, to: nil))
+        player.setFrameOrigin(NSPoint(x: panel.maxX - 20 - player.frame.width, y: panel.maxY - 28 - player.frame.height / 2))
     }
 
     func hint(_ text: String, near point: NSPoint, screen: NSRect) {
