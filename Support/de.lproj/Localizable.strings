@@ -34,6 +34,9 @@
 "macOS (offline)" = "macOS (offline)";
 "Words are sent to %@." = "Wörter werden an %@ gesendet.";
 "Play pronunciation" = "Aussprache abspielen";
+"Play button" = "Wiedergabetaste";
+"Next to Word" = "Neben dem Wort";
+"Top Right" = "Oben rechts";
 "Screen Recording" = "Bildschirmaufnahme";
 "Allowed" = "Erlaubt";
 "Allow…" = "Erlauben …";

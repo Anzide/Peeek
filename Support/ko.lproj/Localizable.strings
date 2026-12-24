@@ -34,6 +34,9 @@
 "macOS (offline)" = "macOS(오프라인)";
 "Words are sent to %@." = "단어가 %@(으)로 전송됩니다.";
 "Play pronunciation" = "발음 재생";
+"Play button" = "재생 버튼";
+"Next to Word" = "단어 옆";
+"Top Right" = "오른쪽 위";
 "Screen Recording" = "화면 기록";
 "Allowed" = "허용됨";
 "Allow…" = "허용…";

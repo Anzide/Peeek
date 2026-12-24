@@ -5,6 +5,33 @@ private final class PlayButton: NSButton {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 
+enum ButtonPlace: String, CaseIterable {
+    case word, corner
+
+    var label: String {
+        switch self {
+        case .word: return String(localized: "Next to Word")
+        case .corner: return String(localized: "Top Right")
+        }
+    }
+}
+
+// The system's dictionary service closes its panel on every click outside the panel by calling close(),
+// without asking the popover's delegate. Wrapping close() lets a click on the play button be exempt.
+private enum PopoverClosing {
+    static var refuses: (NSPopover) -> Bool = { _ in false }
+    static let install: Void = {
+        let selector = #selector(NSPopover.close)
+        guard let method = class_getInstanceMethod(NSPopover.self, selector) else { return }
+        typealias Close = @convention(c) (NSPopover, Selector) -> Void
+        let original = unsafeBitCast(method_getImplementation(method), to: Close.self)
+        let wrapped: @convention(block) (NSPopover) -> Void = { popover in
+            if !refuses(popover) { original(popover, selector) }
+        }
+        method_setImplementation(method, imp_implementationWithBlock(wrapped))
+    }()
+}
+
 final class Popup: NSObject {
     private let anchor: NSPanel = {
         let panel = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
@@ -55,6 +82,8 @@ final class Popup: NSObject {
     private var play: (() -> Void)?
     private var observers = [Any]()
     private weak var dictionary: NSPopover?
+    private var keptOpen = false
+    var place = ButtonPlace.word { didSet { movePlayer() } }
     private var follower: Timer?
     // Replaced in tests.
     var frontApp: () -> pid_t? = { NSWorkspace.shared.frontmostApplication?.processIdentifier }
@@ -82,6 +111,7 @@ final class Popup: NSObject {
         follower?.invalidate()
         follower = nil
         dictionary = nil
+        keptOpen = false
         if play != nil { player.orderOut(nil) }
         play = nil
         anchor.orderOut(nil)
@@ -113,6 +143,8 @@ final class Popup: NSObject {
         anchor.orderFrontRegardless()
         // A panel from an earlier lookup can still be closing, so only this one counts.
         observe(NSPopover.willShowNotification) { popup, popover in popup.dictionary = popover }
+        PopoverClosing.install
+        PopoverClosing.refuses = { [weak self] in self?.keepsOpen($0) ?? false }
         observe(NSPopover.didShowNotification) { popup, popover in
             if popup.dictionary === popover { popup.showPlayer() }
         }
@@ -126,8 +158,10 @@ final class Popup: NSObject {
             guard let self else { return }
             if let panel = dictionary?.contentViewController?.view.window, panel.isVisible,
                panel.frame.contains(NSEvent.mouseLocation) { return }
+            let popover = keptOpen ? dictionary : nil
             anchor.orderOut(nil)
             followDictionary()
+            popover?.close()  // The service asks only once.
         }
     }
 
@@ -182,10 +216,16 @@ final class Popup: NSObject {
         CATransaction.commit()
     }
 
+    private func keepsOpen(_ popover: NSPopover) -> Bool {
+        guard popover === dictionary, play != nil, follower == nil, player.isVisible,
+              player.frame.contains(NSEvent.mouseLocation),
+              CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: .leftMouseDown) < 0.5 else { return false }
+        keptOpen = true
+        return true
+    }
+
     @objc private func playClicked() { play?() }
 
-    // The system closes its panel on a click outside the panel's bounds, so the button sits over
-    // the top right corner, between the first heading and the scroll bar.
     private func showPlayer() {
         guard play != nil, follower == nil, let window = dictionary?.contentViewController?.view.window else { return }
         setPlayer(alpha: 0, scale: 1)
@@ -199,10 +239,21 @@ final class Popup: NSObject {
                                                                  queue: nil) { [weak self] _ in self?.movePlayer() })
     }
 
+    // Beside the highlighted word, or over the panel between the first heading and the scroll bar.
     private func movePlayer() {
         guard follower == nil, let view = dictionary?.contentViewController?.view, let window = view.window else { return }
-        let panel = window.convertToScreen(view.convert(view.bounds, to: nil))
-        player.setFrameOrigin(NSPoint(x: panel.maxX - 20 - player.frame.width, y: panel.maxY - 28 - player.frame.height / 2))
+        let size = player.frame.size
+        switch place {
+        case .word:
+            let word = anchor.frame, gap: CGFloat = 6
+            let limit = (anchor.screen ?? window.screen)?.frame.maxX ?? .infinity
+            let right = word.maxX + gap
+            player.setFrameOrigin(NSPoint(x: right + size.width <= limit ? right : word.minX - gap - size.width,
+                                          y: word.midY - size.height / 2))
+        case .corner:
+            let panel = window.convertToScreen(view.convert(view.bounds, to: nil))
+            player.setFrameOrigin(NSPoint(x: panel.maxX - 20 - size.width, y: panel.maxY - 28 - size.height / 2))
+        }
     }
 
     func hint(_ text: String, near point: NSPoint, screen: NSRect) {

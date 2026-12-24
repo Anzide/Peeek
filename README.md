@@ -7,7 +7,7 @@ A menu bar dictionary for macOS 26 and later. Point at a word anywhere on screen
 ## Use
 
 - **Trigger**: hold Command, Option, Control or Shift for 200–1200 ms, or record a global shortcut. **Side** limits the held key to the left or right one. Pressing another key, clicking or scrolling cancels the lookup.
-- **Pronunciation**: click the speaker button in the dictionary panel, or turn on **Auto-play pronunciation**. American and British accents are available.
+- **Pronunciation**: click the speaker button beside the word, or turn on **Auto-play pronunciation**. American and British accents are available.
 - **Dictionaries**: choose them in the settings of the macOS Dictionary app.
 - **Language**: the interface is in English, Simplified and Traditional Chinese, Japanese, Korean, French, German, Spanish, Brazilian Portuguese, Italian and Russian. It follows macOS, and can be set per app in System Settings → General → Language & Region.
 

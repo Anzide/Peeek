@@ -47,6 +47,9 @@ struct SettingsView: View {
                     Picker(String(localized: "Accent"), selection: $model.accent) {
                         ForEach(Accent.allCases, id: \.self) { Text($0.label).tag($0) }
                     }.pickerStyle(.segmented)
+                    Picker(String(localized: "Play button"), selection: $model.button) {
+                        ForEach(ButtonPlace.allCases, id: \.self) { Text($0.label).tag($0) }
+                    }.pickerStyle(.segmented)
                 } footer: {
                     if let recipient = model.voice.recipient { Text(String(localized: "Words are sent to \(recipient).")) }
                 }

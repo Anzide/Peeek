@@ -34,6 +34,9 @@
 "macOS (offline)" = "macOS (офлайн)";
 "Words are sent to %@." = "Слова отправляются в %@.";
 "Play pronunciation" = "Воспроизвести произношение";
+"Play button" = "Кнопка звука";
+"Next to Word" = "Рядом со словом";
+"Top Right" = "Справа вверху";
 "Screen Recording" = "Запись экрана";
 "Allowed" = "Разрешено";
 "Allow…" = "Разрешить…";

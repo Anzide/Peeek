@@ -34,6 +34,9 @@
 "macOS (offline)" = "macOS（离线）";
 "Words are sent to %@." = "单词会发送到 %@。";
 "Play pronunciation" = "播放读音";
+"Play button" = "播放按钮";
+"Next to Word" = "单词旁边";
+"Top Right" = "右上角";
 "Screen Recording" = "屏幕录制";
 "Allowed" = "已允许";
 "Allow…" = "允许…";

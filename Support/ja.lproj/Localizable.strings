@@ -34,6 +34,9 @@
 "macOS (offline)" = "macOS（オフライン）";
 "Words are sent to %@." = "単語は%@に送信されます。";
 "Play pronunciation" = "発音を再生";
+"Play button" = "再生ボタン";
+"Next to Word" = "単語の横";
+"Top Right" = "右上";
 "Screen Recording" = "画面収録";
 "Allowed" = "許可済み";
 "Allow…" = "許可…";

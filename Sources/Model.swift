@@ -21,6 +21,7 @@ final class Model: ObservableObject {
     @Published var speaks: Bool { didSet { defaults.set(speaks, forKey: "speaks"); speaker.stop() } }
     @Published var voice: VoiceSource { didSet { defaults.set(voice.rawValue, forKey: "voice"); speaker.stop() } }
     @Published var accent: Accent { didSet { defaults.set(accent.rawValue, forKey: "accent"); speaker.stop() } }
+    @Published var button: ButtonPlace { didSet { defaults.set(button.rawValue, forKey: "button"); popup.place = button } }
     @Published var enabled = true { didSet { configure() } }
     @Published var recording = false
     @Published var screenAllowed = CGPreflightScreenCaptureAccess()
@@ -42,8 +43,10 @@ final class Model: ObservableObject {
         speaks = defaults.bool(forKey: "speaks")
         voice = VoiceSource(rawValue: defaults.string(forKey: "voice") ?? "") ?? .oxford
         accent = Accent(rawValue: defaults.string(forKey: "accent") ?? "") ?? .american
+        button = ButtonPlace(rawValue: defaults.string(forKey: "button") ?? "") ?? .word
         combo = defaults.bool(forKey: "combo")
         shortcut = try? JSONDecoder().decode(Shortcut.self, from: defaults.data(forKey: "shortcut") ?? Data())
+        popup.place = button
         hotkey.fire = { [weak self] in self?.lookup() }
     }
 
