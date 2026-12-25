@@ -40,5 +40,7 @@
 "Screen Recording" = "Bildschirmaufnahme";
 "Allowed" = "Erlaubt";
 "Allow…" = "Erlauben …";
+"Quit & Reopen" = "Beenden & erneut öffnen";
+"Allow Screen Recording in Settings" = "Bildschirmaufnahme in den Einstellungen erlauben";
 "Launch at login" = "Bei der Anmeldung starten";
 "Look Up" = "Nachschlagen";

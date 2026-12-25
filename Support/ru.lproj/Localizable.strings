@@ -40,5 +40,7 @@
 "Screen Recording" = "Запись экрана";
 "Allowed" = "Разрешено";
 "Allow…" = "Разрешить…";
+"Quit & Reopen" = "Завершить и открыть снова";
+"Allow Screen Recording in Settings" = "Разрешите запись экрана в настройках";
 "Launch at login" = "Запускать при входе";
 "Look Up" = "Найти";

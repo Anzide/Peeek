@@ -40,5 +40,7 @@
 "Screen Recording" = "画面収録";
 "Allowed" = "許可済み";
 "Allow…" = "許可…";
+"Quit & Reopen" = "終了して再度開く";
+"Allow Screen Recording in Settings" = "設定で画面収録を許可してください";
 "Launch at login" = "ログイン時に起動";
 "Look Up" = "調べる";

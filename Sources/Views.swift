@@ -57,6 +57,8 @@ struct SettingsView: View {
                     LabeledContent {
                         if model.screenAllowed {
                             Label(String(localized: "Allowed"), systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                        } else if model.screenRequested {
+                            Button(String(localized: "Quit & Reopen")) { model.reopen() }.buttonStyle(.borderedProminent)
                         } else {
                             Button(String(localized: "Allow…")) { model.requestScreen() }.buttonStyle(.borderedProminent)
                         }

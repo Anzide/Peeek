@@ -11,6 +11,7 @@ final class Model: ObservableObject {
     private var feedback: Task<Void, Never>?
     private let popup = Popup()
     private let speaker = Speaker()
+    private var settingsOffered = false
     var showSettings: (() -> Void)?
     var updateMenu: (() -> Void)?
     @Published var modifier: Modifier { didSet { defaults.set(modifier.rawValue, forKey: "modifier"); configure() } }
@@ -25,6 +26,8 @@ final class Model: ObservableObject {
     @Published var enabled = true { didSet { configure() } }
     @Published var recording = false
     @Published var screenAllowed = CGPreflightScreenCaptureAccess()
+    // macOS may not report a new permission to the running app, so the app then offers to reopen itself.
+    @Published var screenRequested = false
     @Published var launch = SMAppService.mainApp.status == .enabled
     @Published var message = ""
     var status: String { enabled ? String(localized: "Enabled") : String(localized: "Disabled") }
@@ -107,7 +110,16 @@ final class Model: ObservableObject {
         if !CGPreflightScreenCaptureAccess() { _ = CGRequestScreenCaptureAccess() }
         screenAllowed = CGPreflightScreenCaptureAccess()
         if !screenAllowed {
+            screenRequested = true
             NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!)
+        }
+    }
+
+    func reopen() {
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.createsNewApplicationInstance = true
+        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { _, error in
+            if error == nil { DispatchQueue.main.async { NSApp.terminate(nil) } }
         }
     }
 
@@ -123,10 +135,19 @@ final class Model: ObservableObject {
     func lookup() {
         guard enabled, !recording else { return }
         screenAllowed = CGPreflightScreenCaptureAccess()
-        guard screenAllowed else { showSettings?(); return }
         let point = NSEvent.mouseLocation
         guard let screen = NSScreen.screens.first(where: { $0.frame.contains(point) }),
               let height = NSScreen.screens.first?.frame.height else { return }
+        guard screenAllowed else {
+            // Settings take the focus, so they open only once.
+            if settingsOffered {
+                popup.hint(String(localized: "Allow Screen Recording in Settings"), near: point, screen: screen.visibleFrame)
+            } else {
+                settingsOffered = true
+                showSettings?()
+            }
+            return
+        }
         let region = Region(point: point, screen: screen.frame, primaryHeight: height)
         feedback?.cancel()
         scan?.cancel()

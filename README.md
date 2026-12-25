@@ -1,46 +1,73 @@
+<div align="center">
+
+<img src="docs/images/icon.png" width="128" alt="WordLens icon">
+
 # WordLens
 
-[简体中文](README.zh-CN.md)
+**Point at any word on your Mac, hold a key, and see what it means.**
 
-A menu bar dictionary for macOS 26 and later. Point at a word anywhere on screen and hold ⌘ to see its definition in the macOS dictionary panel. There is nothing to select or copy, so it also works on images, PDFs and video subtitles. Protected video, very small text and low-contrast text may not be recognized.
+[<img src="docs/images/download.svg" height="48" alt="Download for Mac">](https://github.com/Anzide/WordLens/releases/latest/download/WordLens.dmg)
 
-## Use
+Free · macOS 26 or later · [简体中文](README.zh-CN.md)
 
-- **Trigger**: hold Command, Option, Control or Shift for 200–1200 ms, or record a global shortcut. **Side** limits the held key to the left or right one. Pressing another key, clicking or scrolling cancels the lookup.
-- **Pronunciation**: click the speaker button beside the word, or turn on **Auto-play pronunciation**. American and British accents are available.
-- **Dictionaries**: choose them in the settings of the macOS Dictionary app.
-- **Language**: the interface is in English, Simplified and Traditional Chinese, Japanese, Korean, French, German, Spanish, Brazilian Portuguese, Italian and Russian. It follows macOS, and can be set per app in System Settings → General → Language & Region.
+<img src="docs/images/article.webp" width="800" alt="The pointer rests on the word “solitude” in an article. Holding Command opens its definition, and a click on the speaker plays the pronunciation.">
 
-| Voice | Recordings | Words are sent to |
-|---|---|---|
-| Oxford (default) | Oxford Dictionaries, human | Google |
-| Wiktionary | Wikimedia Commons, human | Wikimedia |
-| Youdao | Youdao Dictionary | Youdao |
-| Google | Google Translate, synthetic | Google |
-| macOS (offline) | macOS voice, synthetic | Nobody |
+</div>
 
-The macOS voice takes over when a source has no recording, or does not deliver one within 1.5 seconds. It uses an enhanced or premium voice if one is installed. The Oxford, Youdao and Google addresses are not documented by their owners and may stop working. Their recordings belong to their owners and are not part of this project.
+You are reading, and one word stops you. With WordLens you point at it and hold <kbd>⌘</kbd>. The definition opens right there, and you keep reading. There is no text to select and no other app to open.
 
-## Privacy
+## It works where you cannot select text
 
-WordLens needs the Screen Recording permission. It reads up to 540 × 150 points around the pointer during a lookup, only in memory. It does not store looked-up words, record audio, read typed text or use the clipboard. Its only network requests are for recordings from the selected online voice. The macOS dictionary panel may load online content of its own.
+WordLens reads the word from the screen itself, so it does not matter which app the word is in.
 
-## Build
+### Subtitles
 
-Requires Xcode with the macOS 26 SDK or later.
+Look up a line without leaving the film.
 
-```sh
-./build.sh                              # build/WordLens.app
-./test.sh                               # unit tests and translation checks
-./test.sh --integration --online        # also text recognition, the dictionary and online voices
-```
+<img src="docs/images/film.webp" width="800" alt="The definition of “reluctant” opens above a film subtitle.">
 
-The app is signed ad hoc by default, so macOS may ask for the permission again after each build. Set `SIGN_IDENTITY` to a local signing identity to avoid this. `./test-screen.sh` tests a real capture and needs that identity and the permission.
+### Games
 
-## How it works
+Check a word in a quest or a line of dialogue. The definition appears on top of the game.
 
-A timer samples the modifier keys and the [Quartz event counters](https://developer.apple.com/documentation/coregraphics/cgeventsource/counterforeventtype%28_%3Aeventtype%3A%29). After the hold, [ScreenCaptureKit](https://developer.apple.com/documentation/screencapturekit/scscreenshotmanager) captures the area, Vision recognizes the text and NaturalLanguage splits it into words. [NSView.showDefinition](https://developer.apple.com/documentation/appkit/nsview/showdefinition%28for%3Aat%3A%29) then shows the dictionary panel from a transparent window.
+<img src="docs/images/game.webp" width="800" alt="The definition of “ancient” opens over a quest in a fantasy game.">
 
-## License
+### Comics, photos and scans
 
-[MIT](LICENSE)
+If you can read it on the screen, you can look it up.
+
+<img src="docs/images/comic.webp" width="800" alt="The definition of “peculiar” opens over a speech balloon in a comic.">
+
+## Made for people who read in another language
+
+- **Hear the word.** Click the speaker beside the word to play it, or let WordLens say every word you look up. You can choose an American or a British accent.
+- **Use the dictionaries you like.** WordLens shows the dictionaries of your Mac, including bilingual ones. You choose them in the settings of the macOS Dictionary app.
+- **Hold the key that suits you.** Pick Command, Option, Control or Shift, on the left, the right or either side. You can also record a shortcut.
+- **Use it in your language.** The settings and menus are available in English, Chinese, Japanese, Korean, French, German, Spanish, Portuguese, Italian and Russian.
+
+## Install
+
+1. [Download WordLens](https://github.com/Anzide/WordLens/releases/latest/download/WordLens.dmg), open the file and drag WordLens to Applications.
+2. Open WordLens. macOS will say that it cannot check the app, because this version has not been notarized by Apple. Close the message.
+3. Open System Settings → Privacy & Security, scroll down and click **Open Anyway**. Apple describes this step [on its support page](https://support.apple.com/102445).
+4. In the WordLens window, click **Allow…** and turn on Screen Recording for WordLens. It needs this permission to see the word under your pointer. If it asks you to quit and reopen, do so.
+
+Now point at a word and hold <kbd>⌘</kbd> for half a second. WordLens stays in the menu bar, where you can change its settings or turn it off.
+
+## Your privacy
+
+- WordLens looks only at a small area around the pointer, and only when you look up a word. The image is never saved.
+- It keeps no list of the words you look up.
+- When you play a pronunciation, that word is sent to the voice you chose, which is Google for the default Oxford voice. The macOS voice works offline and sends nothing.
+
+## Questions
+
+**Why was my word not found?** Very small or faint text can be hard to read. Protected video, such as films in some streaming apps, may appear black to WordLens.
+
+**Can I use other dictionaries?** Yes. Open the Dictionary app on your Mac and choose them in its settings.
+
+**Why does macOS ask for Screen Recording again after an update?** macOS may treat a new version as a new app until WordLens is notarized. Turn the permission on again.
+
+---
+
+WordLens is open source under the [MIT License](LICENSE). To build it yourself, see [Development](docs/DEVELOPMENT.md).

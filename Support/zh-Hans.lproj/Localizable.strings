@@ -40,5 +40,7 @@
 "Screen Recording" = "屏幕录制";
 "Allowed" = "已允许";
 "Allow…" = "允许…";
+"Quit & Reopen" = "退出并重新打开";
+"Allow Screen Recording in Settings" = "请在设置中允许屏幕录制";
 "Launch at login" = "登录时启动";
 "Look Up" = "查词";

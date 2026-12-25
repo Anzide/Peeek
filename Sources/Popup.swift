@@ -88,7 +88,7 @@ final class Popup: NSObject {
     // Replaced in tests.
     var frontApp: () -> pid_t? = { NSWorkspace.shared.frontmostApplication?.processIdentifier }
     private var cleanup: DispatchWorkItem?
-    private var monitor: Any?
+    private var monitors = [Any]()
 
     // Borderless full-screen games use window levels above ordinary panels, some even above the menu bar.
     // The dictionary panel takes its level from the anchor.
@@ -104,8 +104,8 @@ final class Popup: NSObject {
 
     func close() {
         cleanup?.cancel()
-        if let monitor { NSEvent.removeMonitor(monitor) }
-        monitor = nil
+        monitors.forEach(NSEvent.removeMonitor)
+        monitors = []
         observers.forEach(NotificationCenter.default.removeObserver)
         observers = []
         follower?.invalidate()
@@ -154,15 +154,24 @@ final class Popup: NSObject {
         }
         view.showDefinition(for: title, at: CGPoint(x: 0, y: -font.descender))
         // Clicks inside the panel arrive here too, because another process draws its content.
-        monitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
-            guard let self else { return }
-            if let panel = dictionary?.contentViewController?.view.window, panel.isVisible,
-               panel.frame.contains(NSEvent.mouseLocation) { return }
-            let popover = keptOpen ? dictionary : nil
-            anchor.orderOut(nil)
-            followDictionary()
-            popover?.close()  // The service asks only once.
+        let clicks: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown]
+        if let monitor = NSEvent.addGlobalMonitorForEvents(matching: clicks, handler: { [weak self] _ in self?.clicked() }) {
+            monitors.append(monitor)
         }
+        // Clicks in the settings window.
+        if let monitor = NSEvent.addLocalMonitorForEvents(matching: clicks, handler: { [weak self] event in
+            if let self, event.window !== player { clicked() }
+            return event
+        }) { monitors.append(monitor) }
+    }
+
+    private func clicked() {
+        if let panel = dictionary?.contentViewController?.view.window, panel.isVisible,
+           panel.frame.contains(NSEvent.mouseLocation) { return }
+        let popover = keptOpen ? dictionary : nil
+        anchor.orderOut(nil)
+        followDictionary()
+        popover?.close()  // The service asks only once.
     }
 
     private func observe(_ name: Notification.Name, _ action: @escaping (Popup, NSPopover) -> Void) {
