@@ -1,6 +1,6 @@
 import AppKit
 
-/// Keeps one WordLens running. macOS only prevents a second launch of the same copy, so another copy of the app
+/// Keeps one Peeek running. macOS only prevents a second launch of the same copy, so another copy of the app
 /// could add a second menu bar icon and answer the same key.
 @MainActor
 enum Instance {

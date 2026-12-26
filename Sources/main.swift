@@ -16,9 +16,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         model.showSettings = { [weak self] in self?.preferences() }
         model.updateMenu = { [weak self] in
             guard let self else { return }
-            item.button?.image = NSImage(systemSymbolName: "text.magnifyingglass", accessibilityDescription: "WordLens")
+            item.button?.image = NSImage(systemSymbolName: "text.magnifyingglass", accessibilityDescription: "Peeek")
             item.button?.appearsDisabled = !model.enabled
-            item.button?.toolTip = "WordLens · " + model.status
+            item.button?.toolTip = "Peeek · " + model.status
         }
         model.configure()
         if !UserDefaults.standard.bool(forKey: "welcomed") || !model.message.isEmpty || (model.combo && model.shortcut == nil) {
@@ -53,13 +53,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         menu.items.last?.state = model.enabled ? .on : .off
         menu.addItem(.separator())
         add(String(localized: "Settings…"), #selector(preferences), ",")
-        add(String(localized: "Quit WordLens"), #selector(quit), "q")
+        add(String(localized: "Quit Peeek"), #selector(quit), "q")
     }
 
     @objc func toggle() { model.enabled.toggle() }
     @objc func quit() { NSApp.terminate(nil) }
     @objc func preferences() {
-        if settings == nil { settings = window(String(localized: "WordLens Settings"), SettingsView(model: model)) }
+        if settings == nil { settings = window(String(localized: "Peeek Settings"), SettingsView(model: model)) }
         present(settings)
     }
 

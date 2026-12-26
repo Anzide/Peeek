@@ -1,6 +1,6 @@
 import Cocoa
 
-// Takes the first click even though WordLens is not the active app.
+// Takes the first click even though Peeek is not the active app.
 private final class PlayButton: NSButton {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }

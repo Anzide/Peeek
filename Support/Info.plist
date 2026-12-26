@@ -2,17 +2,17 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleIdentifier</key><string>io.github.anzide.WordLens</string>
+    <key>CFBundleIdentifier</key><string>io.github.anzide.Peeek</string>
     <key>CFBundleDevelopmentRegion</key><string>en</string>
-    <key>CFBundleName</key><string>WordLens</string>
-    <key>CFBundleExecutable</key><string>WordLens</string>
-    <key>CFBundleIconFile</key><string>WordLens.icns</string>
+    <key>CFBundleName</key><string>Peeek</string>
+    <key>CFBundleExecutable</key><string>Peeek</string>
+    <key>CFBundleIconFile</key><string>Peeek.icns</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>1.0</string>
     <key>CFBundleVersion</key><string>1</string>
     <key>LSMinimumSystemVersion</key><string>26.0</string>
     <key>LSUIElement</key><true/>
     <key>NSHighResolutionCapable</key><true/>
-    <key>NSScreenCaptureUsageDescription</key><string>WordLens reads the text near the pointer when you look up a word. Screenshots are processed only in memory on this Mac.</string>
+    <key>NSScreenCaptureUsageDescription</key><string>Peeek reads the text near the pointer when you look up a word. Screenshots are processed only in memory on this Mac.</string>
 </dict>
 </plist>

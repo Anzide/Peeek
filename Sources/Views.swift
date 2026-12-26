@@ -7,7 +7,7 @@ struct SettingsView: View {
         VStack(spacing: 0) {
             HStack(spacing: 14) {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 62, height: 62)
-                Text("WordLens").font(.system(size: 23, weight: .bold, design: .rounded))
+                Text("Peeek").font(.system(size: 23, weight: .bold, design: .rounded))
                 Spacer()
                 Toggle(model.status, isOn: $model.enabled).toggleStyle(.switch)
             }.padding(.horizontal, 25).padding(.top, 14)

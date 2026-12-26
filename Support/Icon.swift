@@ -36,7 +36,7 @@ for size in [16, 32, 128, 256, 512] {
         line.stroke()
         NSGraphicsContext.restoreGraphicsState()
         let suffix = scale == 2 ? "@2x" : ""
-        let url = URL(fileURLWithPath:"build.noindex/WordLens.iconset/icon_\(size)x\(size)\(suffix).png")
+        let url = URL(fileURLWithPath:"build.noindex/Peeek.iconset/icon_\(size)x\(size)\(suffix).png")
         try bitmap.representation(using: .png, properties: [:])!.write(to:url)
     }
 }
