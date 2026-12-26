@@ -5,8 +5,8 @@
 Requires Xcode with the macOS 26 SDK or later.
 
 ```sh
-./build.sh                              # build/WordLens.app, for this Mac's processor
-./package.sh                            # build/WordLens.dmg, for Apple silicon and Intel
+./build.sh                              # build.noindex/WordLens.app, for this Mac's processor
+./package.sh                            # build.noindex/WordLens.dmg, for Apple silicon and Intel
 ./test.sh                               # unit tests and translation checks
 ./test.sh --integration --online        # also text recognition, the dictionary and online voices
 ```
