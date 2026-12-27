@@ -1,15 +1,22 @@
+<div align="center">
+
 # Peeek
 
-指向 Mac 屏幕上的任意单词，按住 <kbd>⌘</kbd>，即可查看释义。
+指向任意单词，按住 <kbd>⌘</kbd> 或你指定的其他按键，<br>即可查看翻译并听到读音。
 
-**[下载 Mac 版](https://github.com/Anzide/Peeek/releases/latest/download/Peeek.dmg)** · 免费 · 需要 macOS 26 或更高版本 · [English](README.md)
+**[下载](https://github.com/Anzide/Peeek/releases/latest/download/Peeek.dmg)** &nbsp;·&nbsp; [English](README.md)
+
+<br>
 
 <img src="docs/images/demo.webp" width="800" alt="按住 Command 键后，依次显示文章、电影字幕、游戏任务和漫画中单词的释义；在文章场景中，点击播放按钮可听到读音。">
 
-- **无法选中的文字也能查**：可以查询字幕、游戏、漫画和扫描件中的单词。
-- **播放读音**：可选美音或英音。
-- **使用你自己的词典**：Peeek 显示你在 macOS「词典」应用中启用的词典，包括英汉等双语词典。
-- **保护隐私**：Peeek 不会保存屏幕图像，也不会记录你查过的单词。只有在你播放读音时，该单词才会发送给所选的在线语音来源；macOS 语音可离线使用。
+<br>
+
+**随处可用**<br>可以查询字幕、游戏、漫画和扫描件中的单词。
+
+**听到读音**<br>可选美音或英音。
+
+</div>
 
 ## 安装
 
@@ -21,4 +28,8 @@
 
 ---
 
-[MIT 许可证](LICENSE) · [自行构建（英文）](docs/DEVELOPMENT.md)
+<div align="center">
+
+[MIT 许可证](LICENSE) &nbsp;·&nbsp; [自行构建（英文）](docs/DEVELOPMENT.md)
+
+</div>
